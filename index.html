@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b13">
+<title>GOAT CASTLE — Sede 3D</title>
+<style>
+:root{--bg:#090b13;--gold:#e7bd65;--muted:#aab1c5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f2fa;font:14px system-ui,Segoe UI,Arial;overflow:hidden}
+#scene{position:fixed;inset:0}canvas{display:block}
+header{position:fixed;z-index:3;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.brand{background:#101522ef;border:1px solid #343952;border-radius:14px;padding:10px 15px;box-shadow:0 8px 30px #0008}
+.brand b{letter-spacing:3px;color:var(--gold);font-size:16px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px;margin-top:2px}
+.status{background:#101522ef;border:1px solid #343952;border-radius:12px;padding:10px 13px;color:#b7f0cf}
+#menuBtn{position:fixed;z-index:4;top:92px;left:16px}
+aside{position:fixed;z-index:3;top:140px;left:16px;width:230px;max-height:calc(100vh - 220px);overflow:auto;background:#101522ed;border:1px solid #343952;border-radius:16px;padding:14px;backdrop-filter:blur(12px);transition:transform .3s,opacity .3s}
+aside.hidden{transform:translateX(-120%);opacity:0;pointer-events:none}
+h3{font-size:12px;color:var(--gold);letter-spacing:1.4px;margin:2px 0 10px}
+.dept{display:flex;justify-content:space-between;gap:8px;padding:9px 8px;border-radius:9px;color:#e6e7f0;border:1px solid transparent;cursor:pointer}
+.dept:hover,.dept.active{background:#26213d;border-color:#5e4c9a}.dept small{color:#9fa7bc}
+.controls{position:fixed;z-index:3;right:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button{border:1px solid #51466f;background:#17182a;color:white;border-radius:10px;padding:10px 13px;font-weight:600;cursor:pointer}
+button.primary{background:linear-gradient(135deg,#7757dc,#4d3b8b);border-color:#9a82f4}
+button:hover{filter:brightness(1.18)}
+#info{position:fixed;z-index:3;right:16px;top:92px;width:225px;background:#101522ed;border:1px solid #343952;border-radius:14px;padding:14px;display:none}
+#info strong{color:var(--gold)}#info p{color:var(--muted);line-height:1.5;margin-bottom:0}
+#closeInfo{position:absolute;top:6px;right:6px;padding:2px 9px;border-radius:8px}
+.note{position:fixed;left:16px;bottom:16px;z-index:2;color:#8f97ad;font-size:11px;max-width:440px}
+@media(max-width:700px){aside{width:200px;top:136px;max-height:48vh;padding:10px}.status{display:none}#info{right:10px;top:auto;bottom:74px;width:200px}.note{display:none}.controls{left:10px;right:10px;bottom:10px}button{padding:9px 10px;font-size:12px}#menuBtn{top:88px;left:10px}aside{left:10px}}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<header>
+ <div class="brand"><b>GOAT CASTLE</b><small>SEDE DIGITAL • VISÃO EXECUTIVA</small></div>
+ <div class="status">● AMBIENTE 3D ATIVO <span style="color:#aab1c5">| 30 colaboradores simulados</span></div>
+</header>
+<button id="menuBtn">☰ Departamentos</button>
+<aside id="side">
+ <h3>DEPARTAMENTOS</h3>
+ <div id="departments"></div>
+ <div style="border-top:1px solid #30364a;margin-top:10px;padding-top:10px;color:#9fa7bc;font-size:11px">
+  <b style="color:#eee">PRESIDÊNCIA</b><br>Controle geral da operação
+ </div>
+</aside>
+<div id="info"><button id="closeInfo">✕</button><strong id="infoTitle">Departamento</strong><p id="infoText"></p></div>
+<div class="controls">
+ <button id="top">Vista superior</button><button id="rotate">Girar câmera</button>
+ <button id="pause">Pausar equipe</button><button class="primary" id="meeting">Reunião geral</button>
+</div>
+<div class="note">Arraste para girar • Use a roda/gesto de pinça para aproximar • Clique em um departamento para ver detalhes.</div>
+<script type="importmap">
+{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const departments=[
+ ['Direção','Presidência, metas e decisões'],['Comercial','Prospecção, propostas e vendas'],
+ ['Marketing','Campanhas, conteúdo e marca'],['Design','Logotipos, identidade e peças visuais'],
+ ['Desenvolvimento Web','Sites, páginas e plataformas'],['Audiovisual','Vídeos e edição'],
+ ['Atendimento','Relacionamento e suporte ao cliente'],['Operações','Processos e qualidade'],
+ ['Financeiro','Orçamentos, fluxo e relatórios'],['Automação & IA','Agentes, integrações e automações']
+];
+const colors=[0xe8bd65,0x61b9ff,0xb38aff,0xff8b70,0x5dd5c0,0xe78bc2,0x8dc77d,0xd5a76e,0x8d9fff,0xc2a0ff];
+const deptRoot=document.querySelector('#departments');
+departments.forEach((d,i)=>{let el=document.createElement('div');el.className='dept';el.innerHTML=`<span>${String(i+1).padStart(2,'0')} · ${d[0]}</span><small>03</small>`;el.onclick=()=>selectDept(i);deptRoot.appendChild(el)});
+
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x090b13);
+scene.fog=new THREE.Fog(0x090b13,45,90);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,180);camera.position.set(0,33,37);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.querySelector('#scene').appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=10;controls.maxDistance=70;
+scene.add(new THREE.HemisphereLight(0xb9c9ff,0x171323,2));
+const key=new THREE.DirectionalLight(0xffe2b0,3);key.position.set(-12,22,12);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+const fill=new THREE.PointLight(0x7355ff,45,40);fill.position.set(10,8,-10);scene.add(fill);
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(52,42),new THREE.MeshStandardMaterial({color:0x151a29,roughness:.85,metalness:.25}));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(52,52,0x38345c,0x252b40);grid.position.y=-.08;scene.add(grid);
+const building=new THREE.Group();scene.add(building);
+function box(parent,x,y,z,w,h,d,color,emissive=0){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,metalness:.35,roughness:.55,emissive,emissiveIntensity:.35}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+box(building,0,.15,0,31,.35,23,0x20263a);
+box(building,0,.42,-11.35,31,.55,.3,0x9b78ff,0x4831ad);
+box(building,0,.42,11.35,31,.55,.3,0x9b78ff,0x4831ad);
+box(building,-15.35,.42,0,.3,.55,23,0x9b78ff,0x4831ad);
+box(building,15.35,.42,0,.3,.55,23,0x9b78ff,0x4831ad);
+const roomCenters=[];
+departments.forEach((d,i)=>{
+ const col=i%2,row=Math.floor(i/2),x=col?7.6:-7.6,z=-8.6+row*5.7;
+ roomCenters.push(new THREE.Vector3(x,.5,z));
+ const g=new THREE.Group();g.position.set(x,0,z);building.add(g);
+ box(g,0,.15,0,14.4,.3,5.1,0x252b40);
+ box(g,-7.1,.75,0,.18,1.5,5.2,0x62617c);
+ box(g,7.1,.75,0,.18,1.5,5.2,0x62617c);
+ box(g,0,.75,-2.55,14.2,1.5,.16,0x62617c);
+ box(g,0,1.9,-2.5,4.8,.08,.16,colors[i],colors[i]);
+ for(let j=0;j<3;j++){
+  const dx=-4.3+j*4.3;
+  box(g,dx,.82,.15,2.3,.18,1.15,0x4a5268);
+  box(g,dx,.98,.05,.82,.72,.08,0x111a2c);
+  box(g,dx,.98,.01,.7,.48,.025,0x2b3960,0x182d7a);
+ }
+ const label=makeText(d[0].toUpperCase(),colors[i]);label.position.set(x,2.5,z-1.7);scene.add(label);
+});
+
+const workers=[];let workerIndex=0;
+function makeWorker(dept,n){
+ const group=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:[0xc58e68,0x98684f,0xe0b18c][n%3],roughness:.8});
+ const suit=new THREE.MeshStandardMaterial({color:colors[dept],roughness:.65});
+ const dark=new THREE.MeshStandardMaterial({color:0x222638,roughness:.9});
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.48,4,8),suit);torso.position.y=.82;torso.castShadow=true;group.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),skin);head.position.y=1.35;head.castShadow=true;group.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,12,8,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=1.42;group.add(hair);
+ const leg1=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.34,3,6),dark),leg2=leg1.clone();leg1.position.set(-.11,.31,0);leg2.position.set(.11,.31,0);group.add(leg1,leg2);
+ const arm1=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.35,3,6),suit),arm2=arm1.clone();arm1.position.set(-.29,.88,0);arm2.position.set(.29,.88,0);arm1.rotation.z=-.2;arm2.rotation.z=.2;group.add(arm1,arm2);
+ group.position.set(roomCenters[dept].x+(n-1)*2.8,0,roomCenters[dept].z+.95);
+ const idx=workerIndex++,ring=Math.floor(idx/15),angle=(idx%15)/15*Math.PI*2+ring*.21,radius=2.9+ring*1.7;
+ const meetingSpot=new THREE.Vector3(Math.cos(angle)*radius,0,Math.sin(angle)*radius);
+ group.userData={dept,n,idx,phase:Math.random()*6.28,origin:group.position.clone(),meetingSpot,target:group.position.clone(),legs:[leg1,leg2],arms:[arm1,arm2]};
+ scene.add(group);workers.push(group);
+}
+departments.forEach((d,i)=>{for(let n=0;n<3;n++)makeWorker(i,n)});
+function makeText(text,color){const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#111522';ctx.fillRect(0,0,512,96);ctx.strokeStyle='#77708f';ctx.strokeRect(2,2,508,92);ctx.font='bold 32px Arial';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(text,256,61);const tex=new THREE.CanvasTexture(c);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(4.5,.85),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));mesh.rotation.x=-.35;return mesh}
+let paused=false,meeting=false,rotating=false;
+function selectDept(i){document.querySelectorAll('.dept').forEach((e,j)=>e.classList.toggle('active',i===j));document.querySelector('#info').style.display='block';document.querySelector('#infoTitle').textContent=departments[i][0];document.querySelector('#infoText').textContent=departments[i][1]+'. Equipe visual: 3 colaboradores simulados. Os personagens atuais são modelos provisórios, ainda não são agentes de IA.';controls.target.copy(roomCenters[i]);if(innerWidth<700)document.querySelector('#side').classList.add('hidden');}
+document.querySelector('#menuBtn').onclick=()=>document.querySelector('#side').classList.toggle('hidden');
+document.querySelector('#closeInfo').onclick=()=>document.querySelector('#info').style.display='none';
+document.querySelector('#pause').onclick=()=>{paused=!paused;document.querySelector('#pause').textContent=paused?'Retomar equipe':'Pausar equipe'};
+document.querySelector('#meeting').onclick=()=>{meeting=!meeting;document.querySelector('#meeting').textContent=meeting?'Encerrar reunião':'Reunião geral';workers.forEach(w=>{w.userData.target=meeting?w.userData.meetingSpot.clone():w.userData.origin.clone()});if(meeting)controls.target.set(0,0,0);};
+document.querySelector('#top').onclick=()=>{camera.position.set(0,44,.01);controls.target.set(0,0,0);controls.update()};
+document.querySelector('#rotate').onclick=()=>{rotating=!rotating;document.querySelector('#rotate').textContent=rotating?'Parar giro':'Girar câmera'};
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();if(!paused){workers.forEach(w=>{const u=w.userData,target=u.target;w.position.lerp(target,.02);const moving=w.position.distanceTo(target)>.12;u.legs[0].rotation.x=moving?Math.sin(t*7+u.phase)*.65:Math.sin(t*2+u.phase)*.04;u.legs[1].rotation.x=-u.legs[0].rotation.x;u.arms[0].rotation.x=moving?-u.legs[0].rotation.x*.55:Math.sin(t*1.6+u.phase)*.08;u.arms[1].rotation.x=-u.arms[0].rotation.x;if(moving)w.rotation.y=Math.atan2(target.x-w.position.x,target.z-w.position.z);else if(meeting)w.rotation.y=Math.atan2(-w.position.x,-w.position.z);else w.rotation.y=Math.sin(t+u.phase)*.06;});}controls.autoRotate=rotating;controls.autoRotateSpeed=.45;controls.update();renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
