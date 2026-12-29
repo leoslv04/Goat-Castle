@@ -3,140 +3,429 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090b13">
-<title>GOAT CASTLE — Sede 3D</title>
+<title>GOAT CASTLE • Empresa</title>
 <style>
-:root{--bg:#090b13;--gold:#e7bd65;--muted:#aab1c5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f2fa;font:14px system-ui,Segoe UI,Arial;overflow:hidden}
-#scene{position:fixed;inset:0}canvas{display:block}
-header{position:fixed;z-index:3;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
-.brand{background:#101522ef;border:1px solid #343952;border-radius:14px;padding:10px 15px;box-shadow:0 8px 30px #0008}
-.brand b{letter-spacing:3px;color:var(--gold);font-size:16px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px;margin-top:2px}
-.status{background:#101522ef;border:1px solid #343952;border-radius:12px;padding:10px 13px;color:#b7f0cf}
-#menuBtn{position:fixed;z-index:4;top:92px;left:16px}
-aside{position:fixed;z-index:3;top:140px;left:16px;width:230px;max-height:calc(100vh - 220px);overflow:auto;background:#101522ed;border:1px solid #343952;border-radius:16px;padding:14px;backdrop-filter:blur(12px);transition:transform .3s,opacity .3s}
-aside.hidden{transform:translateX(-120%);opacity:0;pointer-events:none}
-h3{font-size:12px;color:var(--gold);letter-spacing:1.4px;margin:2px 0 10px}
-.dept{display:flex;justify-content:space-between;gap:8px;padding:9px 8px;border-radius:9px;color:#e6e7f0;border:1px solid transparent;cursor:pointer}
-.dept:hover,.dept.active{background:#26213d;border-color:#5e4c9a}.dept small{color:#9fa7bc}
-.controls{position:fixed;z-index:3;right:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-button{border:1px solid #51466f;background:#17182a;color:white;border-radius:10px;padding:10px 13px;font-weight:600;cursor:pointer}
-button.primary{background:linear-gradient(135deg,#7757dc,#4d3b8b);border-color:#9a82f4}
-button:hover{filter:brightness(1.18)}
-#info{position:fixed;z-index:3;right:16px;top:92px;width:225px;background:#101522ed;border:1px solid #343952;border-radius:14px;padding:14px;display:none}
-#info strong{color:var(--gold)}#info p{color:var(--muted);line-height:1.5;margin-bottom:0}
-#closeInfo{position:absolute;top:6px;right:6px;padding:2px 9px;border-radius:8px}
-.note{position:fixed;left:16px;bottom:16px;z-index:2;color:#8f97ad;font-size:11px;max-width:440px}
-@media(max-width:700px){aside{width:200px;top:136px;max-height:48vh;padding:10px}.status{display:none}#info{right:10px;top:auto;bottom:74px;width:200px}.note{display:none}.controls{left:10px;right:10px;bottom:10px}button{padding:9px 10px;font-size:12px}#menuBtn{top:88px;left:10px}aside{left:10px}}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#05080f;color:#eef2f7;overflow:hidden}
+header{min-height:58px;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0b1220;border-bottom:1px solid #1e3a5f;overflow-x:auto;white-space:nowrap}
+.logo{font-weight:900;font-size:17px}.logo span{color:#f5c542}.logo i{color:#38bdf8;font-style:normal}
+.stat{background:#101c30;padding:8px 11px;border-radius:9px;font-size:13px;border:1px solid #1e3a5f}.money{color:#34d399;font-weight:900}.due{color:#fbbf24;font-weight:900}
+button{background:#f5c542;color:#111;border:0;padding:10px 12px;border-radius:9px;font-weight:800;cursor:pointer}
+button:active{transform:scale(.97)}.ghost{background:#13263f;color:#fff;border:1px solid #27507e}.danger{background:#3b1220;color:#fda4af;border:1px solid #7f1d3a}
+main{display:grid;grid-template-columns:240px 1fr 330px;grid-template-rows:1fr 110px;height:calc(100dvh - 58px)}
+aside{background:#081120;padding:12px;overflow:auto;border-right:1px solid #16324f}
+#panel{border-right:0;border-left:1px solid #16324f}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:9px;border:1px solid #27507e;background:#050d1a;color:#fff;font-family:Arial}
+textarea{min-height:160px}
+.agent{padding:9px;border-radius:10px;cursor:pointer;margin:5px 0;background:#0d1d33}.agent.sel{background:#17365e;outline:1px solid #38bdf8}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:6px}small{color:#93a7c4}
+.bar{height:8px;background:#1e293b;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#34d399}
+#wrap{position:relative;background:#0a0f18}canvas{width:100%;height:100%;display:block;touch-action:none}
+#hint{position:absolute;left:10px;bottom:10px;background:#000c;padding:7px 10px;border-radius:8px;font-size:12px}
+#feed{grid-column:1/4;background:#050d1a;border-top:1px solid #16324f;padding:9px 14px;overflow:auto;font-size:13px}
+#feed div{padding:4px 0;border-bottom:1px solid #10233c}.green{color:#34d399;font-weight:800}
+.tabs{display:flex;gap:5px;margin-bottom:10px}.tabs button{flex:1;background:#10233c;color:#fff;padding:9px 3px;font-size:12px}.tabs button.on{background:#f5c542;color:#111}
+.card{background:#0c1a2e;border:1px solid #1c3d63;border-radius:13px;padding:12px;margin:9px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{width:100%}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi{background:#0c1a2e;border:1px solid #1c3d63;border-radius:13px;padding:12px}
+.kpi b{font-size:20px;display:block;margin-top:4px}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#17365e;font-size:11px;font-weight:800}
+.avatar{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;margin:6px auto}
+#toasts{position:fixed;top:68px;right:12px;z-index:9;display:flex;flex-direction:column;gap:8px;max-width:86vw}
+.toast{background:#0b1f33;border:1px solid #38bdf8;padding:12px 14px;border-radius:12px;box-shadow:0 10px 30px #0009}
+.empty{border:1px dashed #27507e;border-radius:13px;padding:16px;text-align:center;color:#93a7c4}
+@media(max-width:850px){main{grid-template-columns:1fr;grid-template-rows:44dvh 1fr}#left,#feed{display:none}#panel{border:0}}
 </style>
 </head>
 <body>
-<div id="scene"></div>
 <header>
- <div class="brand"><b>GOAT CASTLE</b><small>SEDE DIGITAL • VISÃO EXECUTIVA</small></div>
- <div class="status">● AMBIENTE 3D ATIVO <span style="color:#aab1c5">| 30 colaboradores simulados</span></div>
+<div class="logo">🐐 GOAT <span>CASTLE</span> <i>OS</i></div>
+<div class="stat">Receita real <span class="money" id="revEl">R$ 0</span></div>
+<div class="stat">A receber <span class="due" id="dueEl">R$ 0</span></div>
+<div class="stat">Clientes <b id="cliEl">0</b></div>
+<div class="stat">Leads <b id="leadEl">0</b></div>
+<div class="stat">Entregas abertas <b id="openEl">0</b></div>
 </header>
-<button id="menuBtn">☰ Departamentos</button>
-<aside id="side">
- <h3>DEPARTAMENTOS</h3>
- <div id="departments"></div>
- <div style="border-top:1px solid #30364a;margin-top:10px;padding-top:10px;color:#9fa7bc;font-size:11px">
-  <b style="color:#eee">PRESIDÊNCIA</b><br>Controle geral da operação
- </div>
-</aside>
-<div id="info"><button id="closeInfo">✕</button><strong id="infoTitle">Departamento</strong><p id="infoText"></p></div>
-<div class="controls">
- <button id="top">Vista superior</button><button id="rotate">Girar câmera</button>
- <button id="pause">Pausar equipe</button><button class="primary" id="meeting">Reunião geral</button>
+<main>
+<aside id="left"><h3>Departamentos</h3><div id="deptList"></div><h3>Agentes</h3><div id="listEl"></div></aside>
+<section id="wrap"><canvas id="c"></canvas><div id="hint">Toca num agente • arrasta pra mover • scroll dá zoom</div></section>
+<aside id="panel">
+<div class="tabs">
+<button id="tabBtn0" class="on" onclick="tab(0)">Painel</button>
+<button id="tabBtn1" onclick="tab(1)">Clientes</button>
+<button id="tabBtn2" onclick="tab(2)">Pedidos</button>
+<button id="tabBtn3" onclick="tab(3)">🧠 IA</button>
 </div>
-<div class="note">Arraste para girar • Use a roda/gesto de pinça para aproximar • Clique em um departamento para ver detalhes.</div>
-<script type="importmap">
-{"imports":{
-"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-}}
-</script>
-<script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-
-const departments=[
- ['Direção','Presidência, metas e decisões'],['Comercial','Prospecção, propostas e vendas'],
- ['Marketing','Campanhas, conteúdo e marca'],['Design','Logotipos, identidade e peças visuais'],
- ['Desenvolvimento Web','Sites, páginas e plataformas'],['Audiovisual','Vídeos e edição'],
- ['Atendimento','Relacionamento e suporte ao cliente'],['Operações','Processos e qualidade'],
- ['Financeiro','Orçamentos, fluxo e relatórios'],['Automação & IA','Agentes, integrações e automações']
-];
-const colors=[0xe8bd65,0x61b9ff,0xb38aff,0xff8b70,0x5dd5c0,0xe78bc2,0x8dc77d,0xd5a76e,0x8d9fff,0xc2a0ff];
-const deptRoot=document.querySelector('#departments');
-departments.forEach((d,i)=>{let el=document.createElement('div');el.className='dept';el.innerHTML=`<span>${String(i+1).padStart(2,'0')} · ${d[0]}</span><small>03</small>`;el.onclick=()=>selectDept(i);deptRoot.appendChild(el)});
-
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x090b13);
-scene.fog=new THREE.Fog(0x090b13,45,90);
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,180);camera.position.set(0,33,37);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.querySelector('#scene').appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=10;controls.maxDistance=70;
-scene.add(new THREE.HemisphereLight(0xb9c9ff,0x171323,2));
-const key=new THREE.DirectionalLight(0xffe2b0,3);key.position.set(-12,22,12);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
-const fill=new THREE.PointLight(0x7355ff,45,40);fill.position.set(10,8,-10);scene.add(fill);
-
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(52,42),new THREE.MeshStandardMaterial({color:0x151a29,roughness:.85,metalness:.25}));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
-const grid=new THREE.GridHelper(52,52,0x38345c,0x252b40);grid.position.y=-.08;scene.add(grid);
-const building=new THREE.Group();scene.add(building);
-function box(parent,x,y,z,w,h,d,color,emissive=0){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,metalness:.35,roughness:.55,emissive,emissiveIntensity:.35}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-box(building,0,.15,0,31,.35,23,0x20263a);
-box(building,0,.42,-11.35,31,.55,.3,0x9b78ff,0x4831ad);
-box(building,0,.42,11.35,31,.55,.3,0x9b78ff,0x4831ad);
-box(building,-15.35,.42,0,.3,.55,23,0x9b78ff,0x4831ad);
-box(building,15.35,.42,0,.3,.55,23,0x9b78ff,0x4831ad);
-const roomCenters=[];
-departments.forEach((d,i)=>{
- const col=i%2,row=Math.floor(i/2),x=col?7.6:-7.6,z=-8.6+row*5.7;
- roomCenters.push(new THREE.Vector3(x,.5,z));
- const g=new THREE.Group();g.position.set(x,0,z);building.add(g);
- box(g,0,.15,0,14.4,.3,5.1,0x252b40);
- box(g,-7.1,.75,0,.18,1.5,5.2,0x62617c);
- box(g,7.1,.75,0,.18,1.5,5.2,0x62617c);
- box(g,0,.75,-2.55,14.2,1.5,.16,0x62617c);
- box(g,0,1.9,-2.5,4.8,.08,.16,colors[i],colors[i]);
- for(let j=0;j<3;j++){
-  const dx=-4.3+j*4.3;
-  box(g,dx,.82,.15,2.3,.18,1.15,0x4a5268);
-  box(g,dx,.98,.05,.82,.72,.08,0x111a2c);
-  box(g,dx,.98,.01,.7,.48,.025,0x2b3960,0x182d7a);
- }
- const label=makeText(d[0].toUpperCase(),colors[i]);label.position.set(x,2.5,z-1.7);scene.add(label);
-});
-
-const workers=[];let workerIndex=0;
-function makeWorker(dept,n){
- const group=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:[0xc58e68,0x98684f,0xe0b18c][n%3],roughness:.8});
- const suit=new THREE.MeshStandardMaterial({color:colors[dept],roughness:.65});
- const dark=new THREE.MeshStandardMaterial({color:0x222638,roughness:.9});
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.48,4,8),suit);torso.position.y=.82;torso.castShadow=true;group.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),skin);head.position.y=1.35;head.castShadow=true;group.add(head);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,12,8,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=1.42;group.add(hair);
- const leg1=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.34,3,6),dark),leg2=leg1.clone();leg1.position.set(-.11,.31,0);leg2.position.set(.11,.31,0);group.add(leg1,leg2);
- const arm1=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.35,3,6),suit),arm2=arm1.clone();arm1.position.set(-.29,.88,0);arm2.position.set(.29,.88,0);arm1.rotation.z=-.2;arm2.rotation.z=.2;group.add(arm1,arm2);
- group.position.set(roomCenters[dept].x+(n-1)*2.8,0,roomCenters[dept].z+.95);
- const idx=workerIndex++,ring=Math.floor(idx/15),angle=(idx%15)/15*Math.PI*2+ring*.21,radius=2.9+ring*1.7;
- const meetingSpot=new THREE.Vector3(Math.cos(angle)*radius,0,Math.sin(angle)*radius);
- group.userData={dept,n,idx,phase:Math.random()*6.28,origin:group.position.clone(),meetingSpot,target:group.position.clone(),legs:[leg1,leg2],arms:[arm1,arm2]};
- scene.add(group);workers.push(group);
+<div id="tab0"></div><div id="tab1" style="display:none"></div><div id="tab2" style="display:none"></div><div id="tab3" style="display:none"></div>
+</aside>
+<section id="feed"></section>
+</main>
+<div id="toasts"></div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
+let S={leads:[],orders:[],tasks:[],log:[],myWhats:'',myPix:''};
+try{let raw=localStorage.getItem('goatcastle_real_v1');if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+function save(){try{localStorage.setItem('goatcastle_real_v1',JSON.stringify(S))}catch(e){}}
+const fmt=v=>'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2});
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+let W,H,zoom=1,panX=0,panY=0,drag=null,moved=false,selected=null,tick=0;
+const rooms=[
+{name:'RECEPÇÃO',dept:'Central',x:430,y:270,w:340,h:220,wall:'#334155',rug:'#1e3a5f'},
+{name:'DESENVOLVIMENTO',dept:'Dev',x:30,y:30,w:370,h:220,wall:'#1e40af',rug:'#172554'},
+{name:'MARKETING',dept:'Marketing',x:800,y:30,w:370,h:220,wall:'#6b21a8',rug:'#2e1065'},
+{name:'VENDAS',dept:'Vendas',x:30,y:270,w:370,h:220,wall:'#047857',rug:'#022c22'},
+{name:'SUPORTE',dept:'Suporte',x:800,y:270,w:370,h:220,wall:'#b45309',rug:'#451a03'},
+{name:'FINANCEIRO',dept:'Financeiro',x:30,y:510,w:370,h:220,wall:'#0e7490',rug:'#083344'},
+{name:'SALA DE REUNIÃO',dept:'Reunião',x:430,y:510,w:340,h:220,wall:'#4338ca',rug:'#1e1b4b'},
+{name:'DIRETORIA • LEO',dept:'CEO',x:800,y:510,w:370,h:220,wall:'#a16207',rug:'#422006'}];
+const depts=['Dev','Marketing','Vendas','Suporte','Financeiro'];
+const agentNames={Dev:['Atlas','Vetor','Pixel','Forge','Nexo','Codex'],Marketing:['Nova','Impulso','Viral','Marca','Eco','Foco'],Vendas:['Fecha','Ponte','Alvo','Rota','Sinal','Trato'],Suporte:['Acolhe','Pronto','Calma','Guia','Rede','Amparo'],Financeiro:['Saldo','Caixa','Livro','Meta','Fluxo','Reserva']};
+const agentRoles={Dev:'Sites e sistemas',Marketing:'Conteúdo e campanhas',Vendas:'Prospecção e propostas',Suporte:'Atendimento ao cliente',Financeiro:'Cobrança e controle'};
+const shirts={Dev:['#2563eb','#0ea5e9','#1d4ed8'],Marketing:['#a855f7','#ec4899','#7c3aed'],Vendas:['#059669','#10b981','#047857'],Suporte:['#f59e0b','#f97316','#eab308'],Financeiro:['#14b8a6','#06b6d4','#0d9488'],CEO:['#111827']};
+const skins=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'];
+const hairs=['#1f130c','#3b2314','#6b4423','#0f0f0f','#8a5a2b','#d6b25e'];
+const pants=['#1f2937','#374151','#1e3a5f','#111827','#4b5563'];
+const roomOf=d=>rooms.find(r=>r.dept===d);
+function deskPos(r,i){return{x:r.x+52+(i%3)*((r.w-104)/2),y:r.y+78+Math.floor(i/3)*82}}
+let agents=[];
+depts.forEach(d=>{let r=roomOf(d);agentNames[d].forEach((n,i)=>{let seat=deskPos(r,i);
+ agents.push({id:d+n,name:n,dept:d,role:agentRoles[d],color:pick(shirts[d]),skin:pick(skins),hair:pick(hairs),pants:pick(pants),
+ seat:{x:seat.x,y:seat.y+34},mode:i%2?'sit':'walk',
+ x:seat.x,y:seat.y+34,tx:seat.x,ty:seat.y+34,wait:rnd(4,12),speed:rnd(42,70),phase:rnd(0,9),bubble:'',bubbleT:0,dir:1})})});
+let leo={id:'leo',name:'Leo',dept:'CEO',role:'Diretor e dono',color:'#111827',skin:'#e0ac69',hair:'#1f130c',pants:'#111827',
+ seat:{x:985,y:652},mode:'sit',x:985,y:652,tx:985,ty:652,wait:10,speed:62,phase:0,bubble:'',bubbleT:0,dir:1};
+agents.push(leo);selected=leo;
+function resize(){let r=cv.parentElement.getBoundingClientRect();W=cv.width=r.width*devicePixelRatio;H=cv.height=r.height*devicePixelRatio}
+addEventListener('resize',resize);resize();
+const scale=()=>Math.min(W/1200,H/760)*zoom;
+function toWorld(e){let r=cv.getBoundingClientRect(),s=scale();return{x:((e.clientX-r.left)*devicePixelRatio-panX)/s,y:((e.clientY-r.top)*devicePixelRatio-panY)/s}}
+cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};moved=false;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;let dx=(e.clientX-drag.x)*devicePixelRatio,dy=(e.clientY-drag.y)*devicePixelRatio;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;panX+=dx;panY+=dy;drag={x:e.clientX,y:e.clientY}};
+cv.onpointerup=e=>{drag=null;if(moved)return;let p=toWorld(e),best=null,bd=50;agents.forEach(a=>{let d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bd){bd=d;best=a}});if(best){selected=best;tab(0)}};
+cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2.8,zoom*(e.deltaY<0?1.1:.9)))};
+function agentStatus(a){let open=S.tasks.filter(t=>t.dept===a.dept&&!t.done);
+ if(a.dept==='CEO')return S.orders.filter(o=>o.status!=='Entregue'&&o.status!=='Cancelado').length+' pedido(s) em andamento';
+ return open.length?open.length+' tarefa(s) aberta(s)':'Sem tarefa aberta'}
+function update(dt){tick+=dt;
+ agents.forEach(a=>{a.bubbleT-=dt;let dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);
+  if(dx>2)a.dir=1;if(dx<-2)a.dir=-1;
+  if(d<4){a.wait-=dt;
+   if(a.wait<0){
+    if(a.mode==='sit'){a.mode='walk';let r=Math.random()<.3?rooms[0]:(roomOf(a.dept)||rooms[7]);
+     a.tx=rnd(r.x+55,r.x+r.w-55);a.ty=rnd(r.y+85,r.y+r.h-35);a.wait=rnd(2,5)}
+    else{a.mode='sit';a.tx=a.seat.x;a.ty=a.seat.y;a.wait=rnd(8,18)}
+   }}
+  else{a.x+=dx/d*a.speed*dt;a.y+=dy/d*a.speed*dt;a.phase+=dt*10}});
 }
-departments.forEach((d,i)=>{for(let n=0;n<3;n++)makeWorker(i,n)});
-function makeText(text,color){const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#111522';ctx.fillRect(0,0,512,96);ctx.strokeStyle='#77708f';ctx.strokeRect(2,2,508,92);ctx.font='bold 32px Arial';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(text,256,61);const tex=new THREE.CanvasTexture(c);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(4.5,.85),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));mesh.rotation.x=-.35;return mesh}
-let paused=false,meeting=false,rotating=false;
-function selectDept(i){document.querySelectorAll('.dept').forEach((e,j)=>e.classList.toggle('active',i===j));document.querySelector('#info').style.display='block';document.querySelector('#infoTitle').textContent=departments[i][0];document.querySelector('#infoText').textContent=departments[i][1]+'. Equipe visual: 3 colaboradores simulados. Os personagens atuais são modelos provisórios, ainda não são agentes de IA.';controls.target.copy(roomCenters[i]);if(innerWidth<700)document.querySelector('#side').classList.add('hidden');}
-document.querySelector('#menuBtn').onclick=()=>document.querySelector('#side').classList.toggle('hidden');
-document.querySelector('#closeInfo').onclick=()=>document.querySelector('#info').style.display='none';
-document.querySelector('#pause').onclick=()=>{paused=!paused;document.querySelector('#pause').textContent=paused?'Retomar equipe':'Pausar equipe'};
-document.querySelector('#meeting').onclick=()=>{meeting=!meeting;document.querySelector('#meeting').textContent=meeting?'Encerrar reunião':'Reunião geral';workers.forEach(w=>{w.userData.target=meeting?w.userData.meetingSpot.clone():w.userData.origin.clone()});if(meeting)controls.target.set(0,0,0);};
-document.querySelector('#top').onclick=()=>{camera.position.set(0,44,.01);controls.target.set(0,0,0);controls.update()};
-document.querySelector('#rotate').onclick=()=>{rotating=!rotating;document.querySelector('#rotate').textContent=rotating?'Parar giro':'Girar câmera'};
-const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();if(!paused){workers.forEach(w=>{const u=w.userData,target=u.target;w.position.lerp(target,.02);const moving=w.position.distanceTo(target)>.12;u.legs[0].rotation.x=moving?Math.sin(t*7+u.phase)*.65:Math.sin(t*2+u.phase)*.04;u.legs[1].rotation.x=-u.legs[0].rotation.x;u.arms[0].rotation.x=moving?-u.legs[0].rotation.x*.55:Math.sin(t*1.6+u.phase)*.08;u.arms[1].rotation.x=-u.arms[0].rotation.x;if(moving)w.rotation.y=Math.atan2(target.x-w.position.x,target.z-w.position.z);else if(meeting)w.rotation.y=Math.atan2(-w.position.x,-w.position.z);else w.rotation.y=Math.sin(t+u.phase)*.06;});}controls.autoRotate=rotating;controls.autoRotateSpeed=.45;controls.update();renderer.render(scene,camera)}
-animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function shadow(x,y,w,h){ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,7);ctx.fill()}
+function plant(x,y,s){
+ shadow(x,y+16*s,13*s,4*s);
+ ctx.fillStyle='#92400e';rr(x-8*s,y+4*s,16*s,14*s,3*s);ctx.fill();
+ ctx.strokeStyle='#166534';ctx.lineWidth=3*s;ctx.lineCap='round';
+ [[-12,-16],[-5,-24],[4,-26],[12,-17],[0,-15]].forEach(p=>{ctx.beginPath();ctx.moveTo(x,y+5*s);ctx.quadraticCurveTo(x+p[0]*.5*s,y+p[1]*.6*s,x+p[0]*s,y+p[1]*s);ctx.stroke()});
+ ctx.fillStyle='#22c55e';[[-13,-17],[-5,-25],[5,-27],[13,-18]].forEach(p=>{ctx.beginPath();ctx.ellipse(x+p[0]*s,y+p[1]*s,6*s,3.5*s,p[0]*.06,0,7);ctx.fill()});
+}
+function desk(x,y,accent){
+ shadow(x,y+24,46,8);
+ ctx.fillStyle='#111827';rr(x-17,y+20,34,30,9);ctx.fill();
+ ctx.fillStyle='#1f2937';rr(x-14,y+23,28,24,8);ctx.fill();
+ let g=ctx.createLinearGradient(x-46,y-16,x+46,y+18);g.addColorStop(0,'#a16207');g.addColorStop(.5,'#ca8a04');g.addColorStop(1,'#854d0e');
+ ctx.fillStyle='#6b4423';rr(x-48,y-14,96,34,7);ctx.fill();
+ ctx.fillStyle=g;rr(x-48,y-17,96,34,7);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.18)';ctx.stroke();
+ ctx.fillStyle='#0f172a';rr(x-19,y-34,38,25,3);ctx.fill();
+ ctx.fillStyle='#0b2536';rr(x-16,y-31,32,19,2);ctx.fill();
+ ctx.fillStyle=accent;ctx.fillRect(x-13,y-28,18,3);ctx.fillStyle='#34d399';ctx.fillRect(x-13,y-22,24,3);ctx.fillStyle='#e2e8f0';ctx.fillRect(x-13,y-16,12,3);
+ ctx.fillStyle='#111827';ctx.fillRect(x-2,y-9,4,6);
+ ctx.fillStyle='#1f2937';rr(x-20,y+3,40,9,3);ctx.fill();
+ ctx.fillStyle='#475569';for(let i=0;i<8;i++)ctx.fillRect(x-17+i*4.6,y+5.5,3,3);
+ ctx.fillStyle='#e5e7eb';rr(x+28,y-8,13,17,2);ctx.fill();ctx.fillStyle=accent;ctx.fillRect(x+30,y-5,9,2);ctx.fillRect(x+30,y-1,7,2);
+ ctx.font='13px Arial';ctx.textAlign='center';ctx.fillText('☕',x-34,y+2);
+}
+function sofa(x,y,w,color){
+ shadow(x,y+30,w/2,9);
+ ctx.fillStyle=color;rr(x-w/2,y-18,w,46,14);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.10)';rr(x-w/2+8,y-12,w/2-14,32,10);ctx.fill();rr(x+6,y-12,w/2-14,32,10);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.22)';rr(x-w/2-8,y-8,18,38,9);ctx.fill();rr(x+w/2-10,y-8,18,38,9);ctx.fill();
+ ctx.fillStyle='#f5c542';rr(x-34,y-4,24,20,6);ctx.fill();ctx.fillStyle='#38bdf8';rr(x+12,y-4,24,20,6);ctx.fill();
+}
+function drawRoom(r){
+ ctx.save();rr(r.x,r.y,r.w,r.h,16);ctx.clip();
+ for(let y=r.y,i=0;y<r.y+r.h;y+=22,i++){
+  ctx.fillStyle=i%2?'#8a5a33':'#96653a';ctx.fillRect(r.x,y,r.w,22);
+  ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(r.x,y,r.w,2);
+  ctx.fillStyle='rgba(255,255,255,.05)';
+  for(let x=r.x+((i%3)*70);x<r.x+r.w;x+=150)ctx.fillRect(x,y+3,64,2);
+ }
+ ctx.fillStyle=r.rug;rr(r.x+34,r.y+58,r.w-68,r.h-88,18);ctx.fill();
+ ctx.strokeStyle='rgba(245,197,66,.35)';ctx.lineWidth=2;ctx.stroke();
+ let lg=ctx.createRadialGradient(r.x+r.w/2,r.y+30,10,r.x+r.w/2,r.y+80,r.w*.75);
+ lg.addColorStop(0,'rgba(255,236,180,.28)');lg.addColorStop(1,'rgba(255,236,180,0)');
+ ctx.fillStyle=lg;ctx.fillRect(r.x,r.y,r.w,r.h);
+ ctx.fillStyle=r.wall;ctx.fillRect(r.x,r.y,r.w,42);
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(r.x,r.y+40,r.w,4);
+ for(let i=0;i<3;i++){let x=r.x+34+i*((r.w-68)/2.35);
+  let wg=ctx.createLinearGradient(x,r.y,x,r.y+34);wg.addColorStop(0,'#bae6fd');wg.addColorStop(1,'#38bdf8');
+  ctx.fillStyle=wg;rr(x,r.y+7,64,27,4);ctx.fill();
+  ctx.strokeStyle='#e2e8f0';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+32,r.y+7);ctx.lineTo(x+32,r.y+34);ctx.stroke();
+  ctx.fillStyle='rgba(186,230,253,.13)';ctx.beginPath();ctx.moveTo(x+4,r.y+36);ctx.lineTo(x+60,r.y+36);ctx.lineTo(x+92,r.y+118);ctx.lineTo(x-18,r.y+118);ctx.closePath();ctx.fill();
+ }
+ ctx.fillStyle='rgba(3,7,18,.78)';rr(r.x+r.w/2-104,r.y+44,208,24,12);ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(r.name,r.x+r.w/2,r.y+60);
+ let open=S.tasks.filter(t=>t.dept===r.dept&&!t.done).length;
+ if(open){ctx.fillStyle='#f5c542';ctx.beginPath();ctx.arc(r.x+r.w-24,r.y+24,13,0,7);ctx.fill();ctx.fillStyle='#111';ctx.font='bold 13px Arial';ctx.fillText(open,r.x+r.w-24,r.y+29)}
+ if(depts.includes(r.dept)){
+  for(let i=0;i<6;i++){let p=deskPos(r,i);desk(p.x,p.y,shirts[r.dept][0])}
+  plant(r.x+28,r.y+r.h-34,1);plant(r.x+r.w-28,r.y+r.h-34,.9);
+ }
+ if(r.dept==='Central'){
+  ctx.fillStyle='#0f172a';rr(r.x+72,r.y+76,r.w-144,58,8);ctx.fill();
+  ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#e0f2fe';ctx.font='bold 15px Arial';ctx.fillText('🐐 GOAT CASTLE',r.x+r.w/2,r.y+100);
+  ctx.fillStyle='#34d399';ctx.font='bold 13px Arial';
+  ctx.fillText(S.leads.length+' leads • '+S.orders.length+' pedidos • '+fmt(revenue()),r.x+r.w/2,r.y+121);
+  shadow(r.x+r.w/2,r.y+176,88,10);
+  ctx.fillStyle='#78350f';rr(r.x+72,r.y+140,r.w-144,38,9);ctx.fill();
+  ctx.fillStyle='#a16207';rr(r.x+72,r.y+136,r.w-144,38,9);ctx.fill();
+  ctx.fillStyle='#f5c542';ctx.font='bold 14px Arial';ctx.fillText('RECEPÇÃO',r.x+r.w/2,r.y+160);
+  sofa(r.x+82,r.y+r.h-42,112,'#1e3a5f');sofa(r.x+r.w-82,r.y+r.h-42,112,'#334155');
+  plant(r.x+30,r.y+112,1.1);plant(r.x+r.w-30,r.y+112,1.1);
+ }
+ if(r.dept==='Reunião'){
+  shadow(r.x+r.w/2,r.y+158,112,12);
+  ctx.fillStyle='#4a2c14';rr(r.x+62,r.y+92,r.w-124,72,34);ctx.fill();
+  let tg=ctx.createLinearGradient(r.x,r.y+92,r.x,r.y+164);tg.addColorStop(0,'#92600f');tg.addColorStop(1,'#5b3413');
+  ctx.fillStyle=tg;rr(r.x+62,r.y+88,r.w-124,72,34);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke();
+  ctx.font='26px Arial';ctx.fillText('📊',r.x+r.w/2,r.y+137);
+  for(let i=0;i<5;i++){let x=r.x+82+i*((r.w-164)/4);
+   ctx.fillStyle='#111827';rr(x-15,r.y+66,30,24,9);ctx.fill();rr(x-15,r.y+166,30,24,9);ctx.fill()}
+  plant(r.x+30,r.y+r.h-34,1);plant(r.x+r.w-30,r.y+r.h-34,1);
+ }
+ if(r.dept==='CEO'){
+  ctx.fillStyle='#3f2a12';rr(r.x+26,r.y+72,58,112,6);ctx.fill();
+  ['#ef4444','#38bdf8','#f5c542','#34d399'].forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(r.x+36+i*11,r.y+86,8,34);ctx.fillRect(r.x+36+i*11,r.y+132,8,34)});
+  ctx.font='24px Arial';ctx.fillText('🏆',r.x+r.w-42,r.y+96);
+  sofa(r.x+118,r.y+r.h-44,132,'#422006');
+  shadow(985,650,104,11);
+  ctx.fillStyle='#4a2c14';rr(884,596,202,48,10);ctx.fill();
+  let cg=ctx.createLinearGradient(884,592,1086,640);cg.addColorStop(0,'#a16207');cg.addColorStop(1,'#5b3413');
+  ctx.fillStyle=cg;rr(884,592,202,48,10);ctx.fill();
+  ctx.fillStyle='#0f172a';rr(958,566,54,34,4);ctx.fill();ctx.fillStyle='#0b2536';rr(962,570,46,26,3);ctx.fill();
+  ctx.fillStyle='#f5c542';ctx.fillRect(966,576,30,4);ctx.fillStyle='#34d399';ctx.fillRect(966,584,22,4);
+  ctx.fillStyle='#1f2937';rr(956,626,58,11,4);ctx.fill();
+  ctx.font='15px Arial';ctx.fillText('☕',918,622);ctx.fillText('🐐',1052,622);
+  plant(r.x+r.w-34,r.y+r.h-36,1.15);
+ }
+ ctx.restore();
+ ctx.strokeStyle='rgba(226,232,240,.55)';ctx.lineWidth=3;rr(r.x,r.y,r.w,r.h,16);ctx.stroke();
+ ctx.strokeStyle='rgba(56,189,248,.35)';ctx.lineWidth=1;rr(r.x+4,r.y+4,r.w-8,r.h-8,13);ctx.stroke();
+}
+function drawAgent(a){
+ let atSeat=Math.hypot(a.x-a.seat.x,a.y-a.seat.y)<5;
+ let sitting=a.mode==='sit'&&atSeat;
+ let moving=!sitting&&Math.hypot(a.tx-a.x,a.ty-a.y)>4;
+ let step=moving?Math.sin(a.phase)*6:0,bob=moving?Math.abs(Math.sin(a.phase))*2:0;
+ let type=sitting?Math.sin(tick*13+a.phase)*2.4:0;
+ shadow(a.x,a.y+25,16,5);
+ if(sitting){
+  ctx.fillStyle='#0b1220';rr(a.x-17,a.y-2,34,34,10);ctx.fill();
+  ctx.fillStyle='#1f2937';rr(a.x-14,a.y+1,28,28,9);ctx.fill();
+ }
+ ctx.strokeStyle=a.pants;ctx.lineWidth=6.5;ctx.lineCap='round';
+ if(sitting){
+  ctx.beginPath();ctx.moveTo(a.x-5,a.y+9);ctx.lineTo(a.x-9,a.y+17);ctx.lineTo(a.x-9,a.y+27);
+  ctx.moveTo(a.x+5,a.y+9);ctx.lineTo(a.x+9,a.y+17);ctx.lineTo(a.x+9,a.y+27);ctx.stroke();
+ }else{
+  ctx.beginPath();ctx.moveTo(a.x-4,a.y+8-bob);ctx.lineTo(a.x-5+step,a.y+22);
+  ctx.moveTo(a.x+4,a.y+8-bob);ctx.lineTo(a.x+5-step,a.y+22);ctx.stroke();
+ }
+ ctx.fillStyle='#0f172a';
+ ctx.beginPath();ctx.ellipse(a.x-6+(sitting?-3:step),a.y+25,6,3,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(a.x+6+(sitting?3:-step),a.y+25,6,3,0,0,7);ctx.fill();
+ ctx.strokeStyle=a.color;ctx.lineWidth=5.5;
+ if(sitting){
+  ctx.beginPath();ctx.moveTo(a.x-9,a.y-9);ctx.lineTo(a.x-13,a.y+1);ctx.lineTo(a.x-8,a.y-13+type);
+  ctx.moveTo(a.x+9,a.y-9);ctx.lineTo(a.x+13,a.y+1);ctx.lineTo(a.x+8,a.y-13-type);ctx.stroke();
+  ctx.fillStyle=a.skin;ctx.beginPath();ctx.arc(a.x-8,a.y-13+type,3.4,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(a.x+8,a.y-13-type,3.4,0,7);ctx.fill();
+ }else{
+  ctx.beginPath();ctx.moveTo(a.x-9,a.y-8-bob);ctx.lineTo(a.x-14,a.y+5-step*.6-bob);
+  ctx.moveTo(a.x+9,a.y-8-bob);ctx.lineTo(a.x+14,a.y+5+step*.6-bob);ctx.stroke();
+  ctx.fillStyle=a.skin;ctx.beginPath();ctx.arc(a.x-14,a.y+6-step*.6-bob,3.4,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(a.x+14,a.y+6+step*.6-bob,3.4,0,7);ctx.fill();
+ }
+ let bg=ctx.createLinearGradient(a.x-11,a.y-16-bob,a.x+11,a.y+12-bob);
+ bg.addColorStop(0,a.color);bg.addColorStop(1,'#0f172a');
+ ctx.fillStyle=bg;rr(a.x-11,a.y-16-bob,22,27,8);ctx.fill();
+ if(a.dept==='CEO'){ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.moveTo(a.x-5,a.y-15-bob);ctx.lineTo(a.x+5,a.y-15-bob);ctx.lineTo(a.x,a.y-2-bob);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#b91c1c';ctx.fillRect(a.x-1.6,a.y-14-bob,3.2,11);ctx.font='16px Arial';ctx.textAlign='center';ctx.fillText('👑',a.x,a.y-39-bob)}
+ ctx.fillStyle=a.skin;ctx.beginPath();ctx.arc(a.x,a.y-26-bob,10.5,0,7);ctx.fill();
+ ctx.fillStyle=a.hair;ctx.beginPath();ctx.arc(a.x,a.y-30-bob,10.5,Math.PI*.95,Math.PI*2.05);ctx.fill();
+ ctx.fillRect(a.x-10.5,a.y-31-bob,4,9);ctx.fillRect(a.x+6.5,a.y-31-bob,4,9);
+ ctx.fillStyle='#111';ctx.fillRect(a.x-5,a.y-27-bob,2.2,2.2);ctx.fillRect(a.x+3,a.y-27-bob,2.2,2.2);
+ ctx.strokeStyle='rgba(120,53,15,.75)';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(a.x,a.y-21-bob,3.4,.15*Math.PI,.85*Math.PI);ctx.stroke();
+ if(a===selected){ctx.strokeStyle='#f5c542';ctx.lineWidth=3;ctx.beginPath();ctx.arc(a.x,a.y-5,29,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(3,7,18,.85)';rr(a.x-52,a.y-68,104,21,10);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText(a.name+' • '+a.dept,a.x,a.y-54)}
+ if(a.bubbleT>0){ctx.font='12px Arial';let w=ctx.measureText(a.bubble).width+16;ctx.fillStyle='#fff';rr(a.x-w/2,a.y-86,w,24,10);ctx.fill();ctx.fillStyle='#111';ctx.textAlign='center';ctx.fillText(a.bubble,a.x,a.y-70)}
+}
+function draw(){ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(panX,panY);let s=scale();ctx.scale(s,s);
+ ctx.fillStyle='#111827';ctx.fillRect(0,0,1200,760);
+ ctx.fillStyle='#1f2937';for(let x=0;x<1200;x+=60)for(let y=0;y<760;y+=60)if((x+y)%120===0)ctx.fillRect(x,y,60,60);
+ rooms.forEach(drawRoom);
+ [...agents].sort((a,b)=>a.y-b.y).forEach(drawAgent);ctx.restore()}
+let last=performance.now();function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+const revenue=()=>S.orders.reduce((s,o)=>s+(+o.paid||0),0);
+const receivable=()=>S.orders.filter(o=>o.status!=='Cancelado').reduce((s,o)=>s+Math.max(0,(+o.value||0)-(+o.paid||0)),0);
+function log(msg){S.log.unshift({t:new Date().toLocaleString('pt-BR'),msg});S.log=S.log.slice(0,60);save();renderFeed()}
+function renderFeed(){$('feed').innerHTML=S.log.length?S.log.map(l=>`<div><small>${esc(l.t)}</small> ${esc(l.msg)}</div>`).join(''):'<div><small>Registro vazio. A primeira ação real aparece aqui.</small></div>'}
+function toast(t,s){let d=document.createElement('div');d.className='toast';d.innerHTML='<b>'+esc(t)+'</b><br><small>'+esc(s)+'</small>';$('toasts').appendChild(d);setTimeout(()=>d.remove(),4000)}
+function sync(){$('revEl').textContent=fmt(revenue());$('dueEl').textContent=fmt(receivable());
+ $('cliEl').textContent=S.leads.filter(l=>l.stage==='Fechou').length;$('leadEl').textContent=S.leads.length;
+ $('openEl').textContent=S.orders.filter(o=>o.status!=='Entregue'&&o.status!=='Cancelado').length;save()}
+function tab(n){[0,1,2,3].forEach(i=>{$('tab'+i).style.display=i===n?'block':'none';$('tabBtn'+i).className=i===n?'on':''});
+ if(n===0)renderPanel();if(n===1)renderLeads();if(n===2)renderOrders();if(n===3)renderAI()}
+function renderSide(){
+ $('deptList').innerHTML=depts.map(d=>{let open=S.tasks.filter(t=>t.dept===d&&!t.done).length;
+  return `<div class="agent"><span class="dot" style="background:${shirts[d][0]}"></span><b>${d}</b><br><small>${agentRoles[d]} • ${open} tarefa(s) aberta(s)</small></div>`}).join('');
+ $('listEl').innerHTML=agents.map(a=>`<div class="agent ${a===selected?'sel':''}" onclick="pickAgent('${a.id}')"><span class="dot" style="background:${a.color}"></span><b>${a.name}</b> <small>${a.dept}</small></div>`).join('');
+}
+function pickAgent(id){selected=agents.find(a=>a.id===id);tab(0)}
+function renderPanel(){
+ let stages=['Novo','Chamei','Proposta','Fechou','Perdi'];
+ let funnel=stages.map(st=>{let n=S.leads.filter(l=>l.stage===st).length;
+  return `<p><span class="tag">${st}</span> <b>${n}</b></p><div class="bar"><i style="width:${S.leads.length?n/S.leads.length*100:0}%"></i></div>`}).join('');
+ let myTasks=S.tasks.filter(t=>t.dept===selected.dept);
+ $('tab0').innerHTML=`
+ <div class="kpis">
+  <div class="kpi"><small>Receita recebida</small><b class="green">${fmt(revenue())}</b></div>
+  <div class="kpi"><small>A receber</small><b style="color:#fbbf24">${fmt(receivable())}</b></div>
+  <div class="kpi"><small>Leads no funil</small><b>${S.leads.length}</b></div>
+  <div class="kpi"><small>Pedidos</small><b>${S.orders.length}</b></div>
+ </div>
+ <div class="card"><div class="avatar" style="background:${selected.color}">${selected.name[0]}</div>
+ <h3 style="text-align:center;margin:4px">${selected.name} • ${selected.dept}</h3>
+ <p style="text-align:center"><small>${selected.role}<br>${agentStatus(selected)}</small></p>
+ ${myTasks.length?myTasks.map(t=>`<p>${t.done?'✅':'⬜'} ${esc(t.title)} ${t.done?'':`<button class="ghost" onclick="doneTask(${t.id})">Concluir</button>`}</p>`).join(''):'<p><small>Nenhuma tarefa pra este departamento.</small></p>'}
+ </div>
+ <div class="card"><h3 style="margin:4px">➕ Nova tarefa real</h3>
+ <input id="taskTitle" placeholder="Ex: montar arte do cliente X">
+ <select id="taskDept">${depts.map(d=>`<option ${d===selected.dept?'selected':''}>${d}</option>`).join('')}</select>
+ <button style="width:100%" onclick="addTask()">Criar tarefa</button></div>
+ <div class="card"><h3 style="margin:4px">Funil de vendas</h3>${S.leads.length?funnel:'<small>Nenhum lead ainda. Cadastra o primeiro na aba Clientes.</small>'}</div>
+ <div class="card"><h3 style="margin:4px">⚙️ Teus dados</h3>
+ <input id="myWhats" placeholder="Teu WhatsApp com DDD" value="${esc(S.myWhats)}">
+ <input id="myPix" placeholder="Tua chave Pix" value="${esc(S.myPix)}">
+ <button style="width:100%" onclick="saveSettings()">Salvar</button>
+ <div class="grid" style="margin-top:8px"><button class="ghost" onclick="backup()">📋 Copiar backup</button>
+ <button class="ghost" onclick="restore()">♻️ Restaurar</button></div></div>`;
+ renderSide();
+}
+function saveSettings(){S.myWhats=$('myWhats').value.replace(/\D/g,'');S.myPix=$('myPix').value.trim();save();toast('Salvo','Teus dados de venda ficaram guardados');log('Dados de venda atualizados')}
+function backup(){navigator.clipboard&&navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copiado','Guarda esse texto num lugar seguro')}
+function restore(){let t=prompt('Cola o backup aqui');if(!t)return;try{S=Object.assign(S,JSON.parse(t));save();sync();tab(0);toast('Restaurado','Dados recuperados')}catch(e){toast('Erro','Backup inválido')}}
+function addTask(){let title=$('taskTitle').value.trim(),dept=$('taskDept').value;if(!title)return;
+ S.tasks.unshift({id:Date.now(),title,dept,done:false});save();
+ let a=pick(agents.filter(x=>x.dept===dept));if(a){a.bubble='Nova tarefa';a.bubbleT=4;a.mode='sit';a.tx=a.seat.x;a.ty=a.seat.y}
+ log('Tarefa criada em '+dept+': '+title);renderPanel()}
+function doneTask(id){let t=S.tasks.find(x=>x.id===id);if(t){t.done=true;log('Tarefa concluída: '+t.title)}save();renderPanel()}
+function renderLeads(){
+ $('tab1').innerHTML=`<div class="card"><h3 style="margin:4px">📇 Novo lead real</h3>
+ <input id="leadName" placeholder="Nome da pessoa"><input id="leadBiz" placeholder="Nome do negócio">
+ <input id="leadNiche" placeholder="Ramo. Ex: barbearia"><input id="leadWhats" placeholder="WhatsApp com DDD">
+ <button style="width:100%" onclick="addLead()">Cadastrar lead</button></div>
+ <h3>Funil (${S.leads.length})</h3>`+
+ (S.leads.length?S.leads.map((l,i)=>`<div class="card">
+  <b>${esc(l.name)}</b> <span class="tag">${esc(l.stage)}</span><br><small>${esc(l.biz)} • ${esc(l.niche)} • ${esc(l.whats)}</small>
+  <select onchange="setStage(${i},this.value)">${['Novo','Chamei','Proposta','Fechou','Perdi'].map(st=>`<option ${st===l.stage?'selected':''}>${st}</option>`).join('')}</select>
+  <div class="grid"><button onclick="callLead(${i})">💬 Abordar no WhatsApp</button>
+  <button class="ghost" onclick="proposalLead(${i})">📄 Copiar proposta</button>
+  <button onclick="orderFromLead(${i})">🧾 Virar pedido</button>
+  <button class="danger" onclick="delLead(${i})">Excluir</button></div></div>`).join('')
+ :'<div class="empty">Nenhum lead ainda.<br>Empresa real começa com o primeiro nome aqui.</div>');
+}
+function addLead(){let name=$('leadName').value.trim(),biz=$('leadBiz').value.trim(),niche=$('leadNiche').value.trim(),whats=$('leadWhats').value.replace(/\D/g,'');
+ if(!name||!whats){toast('Falta dado','Nome e WhatsApp são obrigatórios');return}
+ S.leads.unshift({name,biz,niche,whats,stage:'Novo'});save();sync();log('Lead cadastrado: '+name+' ('+(biz||niche)+')');renderLeads()}
+function setStage(i,v){S.leads[i].stage=v;save();sync();log(S.leads[i].name+' foi pra etapa '+v);renderLeads()}
+function delLead(i){if(confirm('Excluir '+S.leads[i].name+'?')){S.leads.splice(i,1);save();sync();renderLeads()}}
+function approachText(l){return `Oi ${l.name}, tudo bem? Sou o Leo, da GOAT CASTLE 🐐\n\nVi o ${l.biz||'teu negócio'} e tive uma ideia pra ${l.niche||'vocês'} vender mais pelo Instagram e WhatsApp.\n\nPosso te mandar uma amostra grátis, sem compromisso? Se gostar a gente conversa, se não fica de presente.`}
+function proposalText(l){return `PROPOSTA GOAT CASTLE 🐐🏰\n\n${l.name}, pra ${l.biz||'teu negócio'} eu proponho:\n\n✅ 12 posts profissionais por mês, arte + legenda com IA\n✅ Organização do Instagram pra vender\n✅ Resposta e roteiro de atendimento no WhatsApp\n\nInvestimento: R$ 297/mês pra começar.\n50% pra iniciar, 50% na entrega.${S.myPix?'\nPix: '+S.myPix:''}\n\nQuer que eu já monte a primeira amostra hoje?`}
+function callLead(i){let l=S.leads[i];if(l.stage==='Novo')l.stage='Chamei';save();sync();log('Abordagem enviada pra '+l.name);
+ window.open('https://wa.me/55'+l.whats+'?text='+encodeURIComponent(approachText(l)),'_blank');renderLeads()}
+function proposalLead(i){let l=S.leads[i];l.stage='Proposta';save();sync();
+ navigator.clipboard&&navigator.clipboard.writeText(proposalText(l));toast('Proposta copiada','Cola no WhatsApp de '+l.name);log('Proposta gerada pra '+l.name);renderLeads()}
+function orderFromLead(i){let l=S.leads[i];
+ let service=prompt('Qual serviço pra '+l.name+'?','Gestão de Instagram com IA');if(!service)return;
+ let value=parseFloat((prompt('Valor total? Ex: 297')||'').replace(',','.'));if(!value)return;
+ let paid=parseFloat((prompt('Quanto já pagou de entrada? Ex: 148.50')||'0').replace(',','.'))||0;
+ S.orders.unshift({id:Date.now(),client:l.name,whats:l.whats,service,value,paid,status:'Produzindo',deadline:''});
+ l.stage='Fechou';save();sync();log('Pedido criado: '+service+' pra '+l.name+' por '+fmt(value)+' (entrada '+fmt(paid)+')');
+ toast('Pedido criado',l.name+' virou cliente. Agora é entregar.');tab(2)}
+function renderOrders(){
+ $('tab2').innerHTML=`<div class="card"><h3 style="margin:4px">🧾 Novo pedido manual</h3>
+ <input id="ordClient" placeholder="Cliente"><input id="ordService" placeholder="Serviço">
+ <input id="ordValue" placeholder="Valor total. Ex: 597" inputmode="decimal">
+ <input id="ordPaid" placeholder="Já pagou. Ex: 298.50" inputmode="decimal">
+ <input id="ordDeadline" placeholder="Prazo. Ex: sexta 18h">
+ <button style="width:100%" onclick="addOrder()">Criar pedido</button></div>
+ <h3>Pedidos (${S.orders.length})</h3>`+
+ (S.orders.length?S.orders.map((o,i)=>{let falta=Math.max(0,o.value-o.paid),pct=o.value?Math.min(100,o.paid/o.value*100):0;
+  return `<div class="card"><b>${esc(o.client)}</b> <span class="tag">${esc(o.status)}</span><br>
+  <small>${esc(o.service)}${o.deadline?' • prazo '+esc(o.deadline):''}</small>
+  <p>Total <b>${fmt(o.value)}</b> • Pago <b class="green">${fmt(o.paid)}</b> • Falta <b style="color:#fbbf24">${fmt(falta)}</b></p>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <select onchange="setOrderStatus(${i},this.value)">${['Produzindo','Aguardando cliente','Entregue','Cancelado'].map(st=>`<option ${st===o.status?'selected':''}>${st}</option>`).join('')}</select>
+  <div class="grid"><button onclick="payOrder(${i})">💰 Registrar pagamento</button>
+  <button class="ghost" onclick="chargeOrder(${i})">💬 Cobrar no WhatsApp</button>
+  <button class="ghost" onclick="taskFromOrder(${i})">✅ Criar tarefa</button>
+  <button class="danger" onclick="delOrder(${i})">Excluir</button></div></div>`}).join('')
+ :'<div class="empty">Nenhum pedido ainda.<br>Pedido nasce de venda fechada, não de botão.</div>');
+}
+function addOrder(){let client=$('ordClient').value.trim(),service=$('ordService').value.trim();
+ let value=parseFloat($('ordValue').value.replace(',','.'))||0,paid=parseFloat($('ordPaid').value.replace(',','.'))||0;
+ if(!client||!value){toast('Falta dado','Cliente e valor são obrigatórios');return}
+ S.orders.unshift({id:Date.now(),client,whats:'',service,value,paid,status:'Produzindo',deadline:$('ordDeadline').value.trim()});
+ save();sync();log('Pedido manual: '+service+' pra '+client+' por '+fmt(value));renderOrders()}
+function setOrderStatus(i,v){S.orders[i].status=v;save();sync();log('Pedido de '+S.orders[i].client+' agora está '+v);renderOrders()}
+function payOrder(i){let o=S.orders[i],falta=Math.max(0,o.value-o.paid);
+ let v=parseFloat((prompt('Quanto '+o.client+' pagou agora? Falta '+fmt(falta),falta)||'').replace(',','.'));if(!v)return;
+ o.paid+=v;save();sync();log('Pagamento real recebido de '+o.client+': '+fmt(v));toast('Pagamento registrado',fmt(v)+' entrou no caixa');renderOrders()}
+function chargeOrder(i){let o=S.orders[i];if(!o.whats){toast('Sem WhatsApp','Esse pedido não tem número salvo');return}
+ let falta=Math.max(0,o.value-o.paid);
+ let msg=`Oi ${o.client}! Passando sobre o serviço "${o.service}". Falta ${fmt(falta)} pra fechar.${S.myPix?' Meu Pix é '+S.myPix+'.':''} Assim que cair eu já te mando a entrega. Obrigado!`;
+ window.open('https://wa.me/55'+o.whats+'?text='+encodeURIComponent(msg),'_blank')}
+function taskFromOrder(i){let o=S.orders[i];
+ S.tasks.unshift({id:Date.now(),title:'Entregar "'+o.service+'" pra '+o.client,dept:'Marketing',done:false});
+ save();log('Tarefa de entrega criada pra '+o.client);toast('Tarefa criada','Tá no departamento Marketing');tab(0)}
+function delOrder(i){if(confirm('Excluir pedido de '+S.orders[i].client+'?')){S.orders.splice(i,1);save();sync();renderOrders()}}
+function renderAI(){
+ $('tab3').innerHTML=`<div class="card"><h3 style="margin:4px">🧠 Ferramentas de venda e entrega</h3>
+ <small>Texto pronto pra copiar e usar com cliente de verdade.</small>
+ <input id="aiBiz" placeholder="Nome do negócio"><input id="aiNiche" placeholder="Ramo. Ex: restaurante, barbearia, loja">
+ <div class="grid"><button onclick="genAI('abordagem')">💬 Abordagem</button>
+ <button onclick="genAI('proposta')">📄 Proposta</button>
+ <button onclick="genAI('posts')">📱 Plano de posts</button>
+ <button onclick="genAI('objecao')">🛡️ Quebrar objeção</button></div>
+ <textarea id="aiOut" placeholder="O texto aparece aqui..."></textarea>
+ <button style="width:100%" onclick="copyAI()">📋 Copiar</button></div>
+ <div class="card"><h3 style="margin:4px">💼 Oferta padrão</h3>
+ <p><b>START</b> ${fmt(297)}/mês<br><small>12 posts + legendas com IA</small></p>
+ <p><b>PRO</b> ${fmt(597)}/mês<br><small>Posts + WhatsApp organizado + página de vendas</small></p>
+ <p><b>CASTLE</b> ${fmt(997)}/mês<br><small>Tudo + campanha + relatório</small></p>
+ <small>Regra: 50% de entrada no Pix antes de produzir.</small></div>`;
+}
+function genAI(type){let biz=$('aiBiz').value.trim()||'teu negócio',niche=$('aiNiche').value.trim()||'negócio local',out='';
+ if(type==='abordagem')out=approachText({name:'',biz,niche}).replace('Oi ,','Oi,');
+ if(type==='proposta')out=proposalText({name:'',biz}).replace('\n, pra','\nPra');
+ if(type==='posts')out=`PLANO DE 7 POSTS • ${biz.toUpperCase()} (${niche})\n\n1. Bastidor trabalhando, humaniza a marca\n2. Antes e depois de um cliente\n3. Depoimento real\n4. Oferta da semana com prazo\n5. Dica útil pro cliente ideal\n6. Pergunta nos stories pra puxar conversa\n7. Chamada direta pro WhatsApp\n\nLegenda base: "Quer esse resultado pra ti também? Chama no WhatsApp 👇"`;
+ if(type==='objecao')out=`SE O CLIENTE DISSER "TÁ CARO":\n\n"Entendo. Por isso eu começo com o pacote de R$ 297, sem contrato preso. Se em 30 dias tu não ver movimento no Instagram e no WhatsApp, tu cancela. O risco é meu, não teu. Posso montar a primeira amostra grátis pra tu julgar pelo trabalho, não pela promessa?"\n\nSE DISSER "VOU PENSAR":\n\n"Claro. Só me diz: o que tu precisa ver pra decidir? Eu te mando isso hoje e tu decide com calma."`;
+ $('aiOut').value=out;log('IA gerou texto de '+type+' pra '+biz)}
+function copyAI(){let t=$('aiOut');t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value);toast('Copiado','Cola onde tu for usar')}
+sync();renderFeed();tab(0);
 </script>
-</body></html>
+</body>
+</html>
